@@ -19,6 +19,7 @@
   #sound { position:fixed; z-index:1; top:calc(env(safe-area-inset-top, 0px) + 12px); right:max(16px, env(safe-area-inset-right, 0px)); display:flex; align-items:center; gap:8px; padding:6px 10px; }
   #sound button { font:inherit; font-size:13px; line-height:1; min-width:7.5em; padding:4px 0; border:0; background:none; color:var(--fg); cursor:pointer; }
   #sound input { width:90px; accent-color:var(--fg); cursor:pointer; }
+  main a { color:inherit; text-underline-offset:3px; }
 </style>
 </head>
 <body>
@@ -42,6 +43,8 @@ const lines = [
   "...",
   "..."
 ];
+const names = ["kroki", "xemarax", "prisegabi", "soan", "sshyn", "danael", "xifear", "robinici", "garoclout36", "xadim", "benson", "lxnair"];
+const members = new RegExp(`\\b(${names.join("|")})\\b`);
 const SEP = String.fromCharCode(0xFFFD);
 const log = document.getElementById("log");
 const instant = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -59,10 +62,20 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     p = document.createElement("p");
     p.className = "cursor";
     log.appendChild(p);
-    if (instant) p.textContent = line;
-    else for (const char of line) {
-      p.textContent += char;
-      await wait(45);
+    // Member names become links to their own page, opened in a new tab so the music keeps playing.
+    for (const part of line.split(members)) {
+      const isMember = names.includes(part);
+      const el = document.createElement(isMember ? "a" : "span");
+      if (isMember) {
+        el.href = `${part}/`;
+        el.target = "_blank";
+      }
+      p.appendChild(el);
+      if (instant) el.textContent = part;
+      else for (const char of part) {
+        el.textContent += char;
+        await wait(45);
+      }
     }
     p.scrollIntoView({ block: "nearest" });
   }

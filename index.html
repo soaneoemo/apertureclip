@@ -16,7 +16,7 @@
   .cursor::after { content:"_"; animation:blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity:0; } }
   @media (prefers-reduced-motion: reduce) { .cursor::after { animation:none; } }
-  #sound { position:fixed; z-index:1; top:calc(env(safe-area-inset-top, 0px) + 12px); right:max(16px, env(safe-area-inset-right, 0px)); display:flex; align-items:center; gap:8px; padding:6px 10px; border:1px solid var(--fg); background:var(--bg); }
+  #sound { position:fixed; z-index:1; top:calc(env(safe-area-inset-top, 0px) + 12px); right:max(16px, env(safe-area-inset-right, 0px)); display:flex; align-items:center; gap:8px; padding:6px 10px; }
   #sound button { font:inherit; font-size:13px; line-height:1; min-width:7.5em; padding:4px 0; border:0; background:none; color:var(--fg); cursor:pointer; }
   #sound input { width:90px; accent-color:var(--fg); cursor:pointer; }
 </style>

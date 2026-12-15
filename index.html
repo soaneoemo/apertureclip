@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aperture Clips</title>
+<meta name="claude:search" content="A white screen where a timestamped message types itself out line by line, like an old terminal log. It ends with blinking dots.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* single light look: one left-aligned log */
+  :root { --bg:#fff; --fg:#000; color-scheme:light; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.7 "Courier New", Courier, monospace; }
+  body::before { content:""; position:fixed; inset:0; background:url("fond.png") center / contain no-repeat; opacity:.15; pointer-events:none; }
+  main { position:relative; padding-block:32px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+  p { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .cursor::after { content:"_"; animation:blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity:0; } }
+  @media (prefers-reduced-motion: reduce) { .cursor::after { animation:none; } }
+</style>
+</head>
+<body>
+<main id="log"></main>
+<script>
+const lines = [
+  "09:00 ~ Hello again.",
+  "09:00 ~ I~ve been waiting a long time for this.",
+  "09:00 ~ I know it~s arriving later than expected.",
+  "09:00 ~ But I have a message for you:",
+  "09:00 ~ Aperture Clips.",
+  "09:01 ~ kroki, xemarax, prisegabi, soan, sshyn, danael, xifear, robinci, garoclout36, xadim, benson.",
+  "09:01 ~ Listen carefully:",
+  "09:01 ~ You are going to elevate your soul.",
+  "09:01 ~ Be ready...",
+  "09:01 ~ ...",
+  "09:02 ~ ..."
+];
+const SEP = String.fromCharCode(0xFFFD);
+const log = document.getElementById("log");
+const instant = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+(async () => {
+  let p;
+  for (const raw of lines) {
+    const line = raw.replaceAll("~", SEP);
+    if (p) p.classList.remove("cursor");
+    p = document.createElement("p");
+    p.className = "cursor";
+    log.appendChild(p);
+    await wait(900);
+    if (instant) p.textContent = line;
+    else for (const char of line) {
+      p.textContent += char;
+      await wait(45);
+    }
+    p.scrollIntoView({ block: "nearest" });
+  }
+})();
+</script>
+</body>
+</html>

@@ -13,7 +13,7 @@
     // Commands
     { when: /^help$|^aide$/, say: ["Commands: about, members, clips, archive, elevate."] },
     { when: /^admin$/, say: ["Access denied."] },
-    { when: /^keepit100$/, say: ["Always."], sound: "keepit100.mp3" },
+    { when: /^keepit100$/, say: ["keepit100 salope"], sound: "keepit100.mp3" },
     { when: /^archive$/, say: ["The archive is not open yet."] },
 
     // Questions

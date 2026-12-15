@@ -30,17 +30,17 @@
 <main id="log"></main>
 <script>
 const lines = [
-  "09:00 ~ Hello again.",
-  "09:00 ~ I~ve been waiting a long time for this.",
-  "09:00 ~ I know it~s arriving later than expected.",
-  "09:00 ~ But I have a message for you:",
-  "09:00 ~ Aperture Clips.",
-  "09:01 ~ kroki, xemarax, prisegabi, soan, sshyn, danael, xifear, robinici, garoclout36, xadim, benson, lxnair.",
-  "09:01 ~ Listen carefully:",
-  "09:01 ~ You are going to elevate your soul.",
-  "09:01 ~ Be ready...",
-  "09:01 ~ ...",
-  "09:02 ~ ..."
+  "Hello again.",
+  "I~ve been waiting a long time for this.",
+  "I know it~s arriving later than expected.",
+  "But I have a message for you:",
+  "Aperture Clips.",
+  "kroki, xemarax, prisegabi, soan, sshyn, danael, xifear, robinici, garoclout36, xadim, benson, lxnair.",
+  "Listen carefully:",
+  "You are going to elevate your soul.",
+  "Be ready...",
+  "...",
+  "..."
 ];
 const SEP = String.fromCharCode(0xFFFD);
 const log = document.getElementById("log");
@@ -50,12 +50,15 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   let p;
   for (const raw of lines) {
-    const line = raw.replaceAll("~", SEP);
+    await wait(900);
+    // Each line is stamped with the visitor's local time when it appears.
+    const now = new Date();
+    const time = [now.getHours(), now.getMinutes()].map(n => String(n).padStart(2, "0")).join(":");
+    const line = `${time} ~ ${raw}`.replaceAll("~", SEP);
     if (p) p.classList.remove("cursor");
     p = document.createElement("p");
     p.className = "cursor";
     log.appendChild(p);
-    await wait(900);
     if (instant) p.textContent = line;
     else for (const char of line) {
       p.textContent += char;

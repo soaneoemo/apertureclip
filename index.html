@@ -11,14 +11,22 @@
   :root { --bg:#fff; --fg:#000; color-scheme:light; }
   body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.7 "Courier New", Courier, monospace; }
   body::before { content:""; position:fixed; inset:0; background:url("fond.png") center / contain no-repeat; opacity:.15; pointer-events:none; }
-  main { position:relative; padding-block:32px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+  main { position:relative; padding-block:72px 32px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
   p { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
   .cursor::after { content:"_"; animation:blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity:0; } }
   @media (prefers-reduced-motion: reduce) { .cursor::after { animation:none; } }
+  #sound { position:fixed; z-index:1; top:calc(env(safe-area-inset-top, 0px) + 12px); right:max(16px, env(safe-area-inset-right, 0px)); display:flex; align-items:center; gap:8px; padding:6px 10px; border:1px solid var(--fg); background:var(--bg); }
+  #sound button { font:inherit; font-size:13px; line-height:1; min-width:7.5em; padding:4px 0; border:0; background:none; color:var(--fg); cursor:pointer; }
+  #sound input { width:90px; accent-color:var(--fg); cursor:pointer; }
 </style>
 </head>
 <body>
+<div id="sound">
+  <button id="toggle" type="button">Sound: off</button>
+  <input id="volume" type="range" min="0" max="100" value="30" aria-label="Volume">
+</div>
+<audio id="music" src="aperture_soundtrack.mp3" loop preload="auto"></audio>
 <main id="log"></main>
 <script>
 const lines = [
@@ -56,6 +64,46 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     p.scrollIntoView({ block: "nearest" });
   }
 })();
+</script>
+<script>
+const music = document.getElementById("music");
+const box = document.getElementById("sound");
+const toggle = document.getElementById("toggle");
+const volume = document.getElementById("volume");
+let ctx, gain;
+
+// A gain node is used because iPhones ignore audio.volume.
+function setup() {
+  if (ctx) return;
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  gain = ctx.createGain();
+  gain.gain.value = volume.value / 100;
+  ctx.createMediaElementSource(music).connect(gain);
+  gain.connect(ctx.destination);
+  ctx.onstatechange = refresh;
+}
+function playing() { return !music.paused && ctx && ctx.state === "running"; }
+function refresh() { toggle.textContent = playing() ? "Sound: on" : "Sound: off"; }
+function start() { setup(); ctx.resume(); music.play().catch(() => {}); }
+
+music.addEventListener("play", refresh);
+music.addEventListener("pause", refresh);
+toggle.addEventListener("click", () => playing() ? music.pause() : start());
+volume.addEventListener("input", () => {
+  if (gain) gain.gain.value = volume.value / 100;
+  if (!playing()) start();
+});
+
+// Browsers block sound until the visitor interacts, so try now and again on the first click or key.
+function first(event) {
+  document.removeEventListener("click", first);
+  document.removeEventListener("keydown", first);
+  if (!box.contains(event.target)) start();
+}
+document.addEventListener("click", first);
+document.addEventListener("keydown", first);
+setup();
+if (ctx.state === "running") music.play().catch(() => {});
 </script>
 </body>
 </html>

@@ -11,22 +11,23 @@
       say: ["I am only a website, but what you wrote matters. Please talk to someone now. In France call or text 3114, or 112 in an emergency. Elsewhere: findahelpline.com"] },
 
     // Commands
-    { when: /^help$|^aide$/, say: ["Commands: about, members, clips, archive, elevate, admin, keepit100."] },
+    { when: /^help$|^aide$/, say: ["Commands: about, members, clips, archive, elevate."] },
     { when: /^admin$/, say: ["Access denied."] },
-    { when: /^keepit100$/, say: ["Always."] },
+    { when: /^keepit100$/, say: ["Always."], sound: "keepit100.mp3" },
     { when: /^archive$/, say: ["The archive is not open yet."] },
 
     // Questions
     { when: /who (are|r) (the )?members|^members$|membres/, say: ["You've already seen their names."] },
-    { when: /how did (you|u|they) (all )?meet|comment .*(rencontr|connu)/, say: ["Dans la musique."] },
-    { when: /who (started|created|made|founded)|qui a (cree|fonde|lance|commence)/, say: ["It was logique."] },
+    { when: /how did (you|u|they) (all )?meet|comment .*(rencontr|connu)/, say: ["Through music."] },
+    { when: /what (started|created)|qu.est.ce qui a (cree|lance|commence|demarre)/, say: ["It was obvious."] },
     { when: /musician|musicien|do you (all )?make music/, say: ["We all contribute in our own ways."] },
     { when: /(are|r) (you|u) (a )?(real|person|human|bot|robot|ai)\b|es[ -]tu (un|une) |tu es (un|une|humain|reel)/, say: ["Does it matter?"] },
     { when: /when|quand|release|coming out|sortie|sort quand/, say: ["Soon. And this time I mean it."] },
+    { when: /^about$/, say: ["..."] },
     { when: /aperture ?clips?|^clips?$/, say: ["A collection of sounds, ideas and thoughts."] },
-    { when: /(what is|whats|what's|c'est quoi) .*aperture|aperture c'est quoi|^about$|^aperture$/, say: ["A spirituality."] },
+    { when: /(what is|whats|what's|c'est quoi) .*aperture|aperture c'est quoi|^aperture$/, say: ["A spirituality."] },
     { when: /who (are|r) (you|u)|qui es[ -]?tu|t'?es qui|tu es qui|c'est qui/, say: ["Aperture."] },
-    { when: /elevat|^elever/, say: ["L'âme est immortelle et choisit sa vie en la connaissant du début à la fin. L'âme ressent et comprend des choses qui sont imperceptibles à l'œil humain. Aperture éveillera ton âme."] },
+    { when: /elevat|^elever/, say: ["The soul is immortal and chooses its life, knowing it from beginning to end. The soul feels and understands things that are invisible to the human eye. Aperture will awaken your soul."] },
 
     // Small talk
     { when: /\b(hi|hello|hey|yo|salut|bonjour|bonsoir|coucou|wesh)\b/, say: ["Hello again."] },
@@ -41,7 +42,19 @@
     const member = Object.keys(typeof LINKS === "object" ? LINKS : {}).find(n => new RegExp(`\\b${n}\\b`).test(clean));
     if (member) return { text: "One of my voices. Listen: ", member };
     const rule = RULES.find(r => r.when.test(clean));
-    return { text: pick(rule ? rule.say : UNKNOWN) };
+    return { text: pick(rule ? rule.say : UNKNOWN), sound: rule?.sound };
+  }
+
+  // One-off sound for an easter egg. The background music pauses while it plays.
+  let effect;
+  function playSound(file) {
+    const music = document.getElementById("music");
+    const wasPlaying = music && !music.paused;
+    effect?.pause();
+    effect = new Audio(file);
+    effect.volume = 0.8;
+    effect.onended = () => { if (wasPlaying) music.play().catch(() => {}); };
+    effect.play().then(() => music?.pause()).catch(() => {});
   }
 
   window.openChat = log => {
@@ -51,7 +64,7 @@
     };
     const form = document.createElement("form");
     form.id = "chat";
-    form.innerHTML = '<span aria-hidden="true">&gt;</span><input id="say" autocomplete="off" maxlength="200" aria-label="Talk to Aperture" placeholder="talk to me...">';
+    form.innerHTML = '<span aria-hidden="true">&gt;</span><input id="say" autocomplete="off" maxlength="200" aria-label="Talk to Aperture">';
     log.appendChild(form);
     const input = form.querySelector("input");
     if (matchMedia("(pointer: fine)").matches) input.focus({ preventScroll: true });
@@ -68,11 +81,13 @@
       const text = input.value.trim();
       if (!text) return;
       input.value = "";
+      const answer = reply(text);
+      // Started right away, inside the key press, because phones block sound started later.
+      if (answer.sound) playSound(answer.sound);
       queue = queue.then(async () => {
-        addLine(`${stamp()} ${SEP} you: ${text}`);
+        addLine(`${stamp()} ${SEP} you: ${text}`).className = "you";
         form.scrollIntoView({ block: "nearest" });
         await wait(600);
-        const answer = reply(text);
         const p = addLine("");
         p.className = "cursor";
         for (const char of `${stamp()} ${SEP} ${answer.text}`) {

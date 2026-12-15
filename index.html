@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Aperture Clips</title>
-<meta name="claude:search" content="A white screen where a timestamped message types itself out line by line, like an old terminal log. It ends with blinking dots.">
+<meta name="claude:search" content="A black screen where a timestamped message types itself out line by line, like an old terminal log. It ends with blinking dots.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-  /* single light look: one left-aligned log */
-  :root { --bg:#fff; --fg:#000; color-scheme:light; }
+  /* single dark look: one left-aligned log */
+  :root { --bg:#000; --fg:#fff; color-scheme:dark; }
   body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.7 "Courier New", Courier, monospace; }
-  body::before { content:""; position:fixed; inset:0; background:url("fond.png") center / contain no-repeat; opacity:.15; pointer-events:none; }
+  body::before { content:""; position:fixed; inset:0; background:url("fond2.png") center / contain no-repeat; opacity:.15; pointer-events:none; }
   main { position:relative; padding-block:72px 32px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
   p { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
   .cursor::after { content:"_"; animation:blink 1s steps(1) infinite; }
